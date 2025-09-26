@@ -12,7 +12,6 @@ import java.util.List;
 @Repository
 public interface FarmerPreferenceRepository extends JpaRepository<FarmerPreference, Long> {
 	
-	// Query expecting farmer ID (Long), not Farmer object
     @Query("SELECT fp FROM FarmerPreference fp WHERE fp.farmer.id = :farmerId AND fp.crop = :crop")
     List<FarmerPreference> findByFarmerIdAndCrop(@Param("farmerId") Long farmerId, @Param("crop") String crop);
 

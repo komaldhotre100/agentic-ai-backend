@@ -18,5 +18,16 @@ public class LLMClient {
         trace.add(new TraceEntry("decision", "Ranked buyers by estimated net profit and feasibility."));
         return trace;
     }
+    
+	public List<TraceEntry> createReasoningTraceForAdvisory(AgentRequest req, double currentPrice,
+			double predictedPrice, String weatherRisk, double storageProfitImpact, String action) {
+		List<TraceEntry> trace = new ArrayList<>();
+		trace.add(new TraceEntry("Weather Analysis", "Weather risk: " + weatherRisk));
+		trace.add(new TraceEntry("Price Forecast",
+				"Predicted price in " + req.getStorageDays() + " days: ₹" + predictedPrice));
+		trace.add(new TraceEntry("Storage Analysis", "Profit impact of storing: ₹" + storageProfitImpact));
+		trace.add(new TraceEntry("Decision", "Recommended action: " + action));
+		return trace;
+	}
 
 }

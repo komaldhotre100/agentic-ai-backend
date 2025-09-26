@@ -10,7 +10,7 @@ import java.util.List;
 @Service
 public class BuyerDirectoryService {
 	
-	// Return a mock list of buyers near the given location.
+	// Return a list of buyers near the given location.
     public List<Buyer> findBuyers(String crop, LocationDTO farmerLocation, double qtyQtl) {
         List<Buyer> list = new ArrayList<>();
 

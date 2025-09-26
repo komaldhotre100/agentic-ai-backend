@@ -50,7 +50,7 @@ public class MarketPriceService {
 
             if (body != null && body.containsKey("price")) {
                 double pricePerUnit = Double.parseDouble(body.get("price").toString());
-                // Example: convert to per quintal (100kg) if needed
+                // convert to per quintal (100kg) if needed
                 return pricePerUnit * 100;
             }
 

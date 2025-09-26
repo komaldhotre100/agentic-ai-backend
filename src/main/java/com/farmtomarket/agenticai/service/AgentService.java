@@ -23,6 +23,7 @@ public class AgentService {
     private final WeatherService weatherService;
     private final KnowledgeBaseService knowledgeBaseService;
     private final FarmerPreferenceRepository preferenceRepository;
+    private final PriceService priceService;
 
     public AgentService(MarketPriceService marketPriceService,
                         BuyerDirectoryService buyerDirectoryService,
@@ -30,7 +31,8 @@ public class AgentService {
                         RankingService rankingService,
                         LLMClient llmClient,
                         WeatherService weatherService,
-                        KnowledgeBaseService knowledgeBaseService,FarmerPreferenceRepository preferenceRepository) {
+                        KnowledgeBaseService knowledgeBaseService,
+                        FarmerPreferenceRepository preferenceRepository,PriceService priceService) {
         this.marketPriceService = marketPriceService;
         this.buyerDirectoryService = buyerDirectoryService;
         this.logisticsService = logisticsService;
@@ -39,6 +41,7 @@ public class AgentService {
         this.weatherService = weatherService;
         this.knowledgeBaseService = knowledgeBaseService;
         this.preferenceRepository = preferenceRepository;
+        this.priceService = priceService;
     }
 
     public AgentResponse handleQuery(AgentRequest req) {
@@ -140,11 +143,61 @@ public class AgentService {
         weatherTrace.setStep("Weather Risk Analysis");
         weatherTrace.setText("Weather risk at location: " + weatherRisk);
         trace.add(weatherTrace);
+        
+     // 9. Build actionable advice
+        String actionableAdvice = generateActionableAdvice(
+                req.getCrop(),
+                req.getQtyQtl(),
+                req.getStorageCostPerQtl(),
+                req.getStorageDays(),
+                req.getLocation()
+        );
 
         // Build response
         AgentResponse response = new AgentResponse();
         response.setOptions(ranked);
         response.setReasoningTrace(trace);
+        response.setActionableAdvice(actionableAdvice);
+        
         return response;
     }
+
+    private String generateActionableAdvice(
+            String crop,
+            double qtyQtl,
+            double storageCostPerQtl,
+            int storageDays,
+            LocationDTO location) {
+
+        //  Get current market price (from PriceService)
+        double currentMarketPrice = priceService.getCurrentPrice(crop, location.getCity()); 
+        
+        double storageCostPerQtlPerDay= 5.0;  // Rs. 5 per quintal per day
+        
+        // If frontend passed 0, set defaults
+        if (storageDays <= 0) {
+            storageDays = 3; // assume at least 3 days
+        }
+
+        // Calculate losses
+        double storageLossPerQtl = storageCostPerQtlPerDay * storageDays;
+        double totalStorageLoss = storageLossPerQtl * qtyQtl;
+
+
+        //  Weather risk (from WeatherService)
+        String weatherRisk = weatherService.checkWeatherRisk(location.getLat(), location.getLon());
+
+        // Advice logic
+        String advice = "Sell " + crop + " within " + storageDays + " days";
+
+        if (weatherRisk.toLowerCase().contains("high")) {
+            advice += " to avoid weather damage";
+        }
+
+        advice += "; storing will reduce your profit by ₹" + Math.round(storageLossPerQtl) + "/qtl "
+                + "(total ₹" + Math.round(totalStorageLoss) + " for " + qtyQtl + " qtl).";
+
+        return advice;
+    }
+
 }

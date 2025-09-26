@@ -6,7 +6,23 @@ public class AgentRequest {
     private double qtyQtl;
     private LocationDTO location;
     private double expectedPricePerQtl;
-
+    
+    private double storageCostPerQtl; 
+    private int storageDays; 
+    
+    public double getStorageCostPerQtl() {
+		return storageCostPerQtl;
+	}
+	public void setStorageCostPerQtl(double storageCostPerQtl) {
+		this.storageCostPerQtl = storageCostPerQtl;
+	}
+	public int getStorageDays() {
+		return storageDays;
+	}
+	public void setStorageDays(int storageDays) {
+		this.storageDays = storageDays;
+	}
+	
     public String getFarmerId() { return farmerId; }
     public void setFarmerId(String farmerId) { this.farmerId = farmerId; }
 

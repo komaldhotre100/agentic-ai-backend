@@ -56,7 +56,7 @@ public class LogisticsService {
      * Estimate cost per quintal given distance and quantity
      */
     public double estimateCostPerQtl(double distanceKm, double qtyQtl) {
-        double costPerKmPerQtl = 5.0; // Example: ₹5 per km per quintal
+        double costPerKmPerQtl = 5.0; //  ₹5 per km per quintal
         return distanceKm * costPerKmPerQtl;
     }
 

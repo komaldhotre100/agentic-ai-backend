@@ -16,7 +16,6 @@ public class AgentController {
         this.agentService = agentService;
     }
 
-    // Main endpoint used by the React front-end
     @PostMapping("/query")
     public ResponseEntity<AgentResponse> query(@RequestBody AgentRequest request) {
         AgentResponse resp = agentService.handleQuery(request);
